@@ -1,21 +1,27 @@
-PYTHON ?= /usr/bin/python3
+BIN := ./target/release/rmm-watch
 
-.PHONY: test scan digest status install uninstall
+.PHONY: build test clippy scan digest status install uninstall
+
+build:
+	cargo build --release
 
 test:
-	$(PYTHON) -m unittest discover -s tests -v
+	cargo test
 
-scan:
-	$(PYTHON) -m rmm_watch scan
+clippy:
+	cargo clippy --all-targets -- -D warnings
 
-digest:
-	$(PYTHON) -m rmm_watch digest
+scan: build
+	$(BIN) scan
 
-status:
-	$(PYTHON) -m rmm_watch status
+digest: build
+	$(BIN) digest
 
-install:
-	$(PYTHON) -m rmm_watch install-agent
+status: build
+	$(BIN) status
 
-uninstall:
-	$(PYTHON) -m rmm_watch uninstall-agent
+install: build
+	$(BIN) install-agent
+
+uninstall: build
+	$(BIN) uninstall-agent

@@ -1,0 +1,24 @@
+[package]
+name = "rmm-watch"
+version = "0.2.0"
+edition = "2021"
+description = "Lightweight read-only macOS watchdog for NinjaRMM / NinjaOne agent logs with real-time alerts and morning wake-up digest"
+license = "MIT"
+repository = "https://github.com/RoTorEx/rmm-watch"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive"] }
+libc = "0.2"
+regex = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

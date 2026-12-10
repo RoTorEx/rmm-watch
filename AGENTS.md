@@ -1,27 +1,28 @@
 # rmm-watch
 
-Lightweight, read-only macOS watchdog for NinjaOne / NinjaRMM (`NinjaRMMAgent`) logs with real-time notifications and a once-a-day morning wake-up digest.
+Lightweight, read-only macOS watchdog in Rust for NinjaOne / NinjaRMM (`NinjaRMMAgent`) logs with real-time alerts and a once-a-day morning wake-up digest.
 
 ## Owners & layout
 
 - User docs and CLI reference: `README.md`
-- Core package (stdlib-only Python 3.9+):
-  - `rmm_watch/config.py` — defaults and `~/.config/rmm-watch/config.json` loading
-  - `rmm_watch/detector.py` — log line classification, `scriptlib/` & `policy/` diffing
-  - `rmm_watch/notifier.py` — macOS `osascript` notifications and `ioreg` idle detection
-  - `rmm_watch/watcher.py` — tailing with inode/rotation tracking, JSONL audit log, morning digest
-  - `rmm_watch/launchagent.py` — `~/Library/LaunchAgents/local.rmm-watch.plist` install/uninstall/status
-  - `rmm_watch/cli.py` — CLI entry point (`bin/rmm-watch`)
-- Test suite: `tests/`
+- Rust crate (`Cargo.toml`, edition 2021):
+  - `src/main.rs` — CLI entry point (`clap`)
+  - `src/config.rs` — defaults and `~/.config/rmm-watch/config.json` loading
+  - `src/detector.rs` — log line classification, `scriptlib/` & `policy/` diffing, unit tests
+  - `src/notifier.rs` — macOS `osascript` notifications and `ioreg` idle detection
+  - `src/watcher.rs` — inode/rotation log tailing, JSONL audit log, morning digest, integration tests
+  - `src/launchagent.rs` — binary staging to `~/.local/libexec/rmm-watch/` and `~/Library/LaunchAgents/local.rmm-watch.plist`
 
-## Verification command
+## Verification commands
 
 ```zsh
-/usr/bin/python3 -m unittest discover -s tests -v
+cargo test
+cargo clippy --all-targets -- -D warnings
+cargo build --release
 ```
 
 ## Boundaries
 
 - Keep the repository strictly generic: never commit credentials, hostnames, SSIDs, corporate identifiers, or machine-specific script IDs.
-- Keep zero external runtime dependencies and Python 3.9 compatibility (matching macOS `/usr/bin/python3`).
 - Never modify or interfere with `/Applications/NinjaRMMAgent`; treat all agent directories as strictly read-only.
+- Stage the compiled binary to `~/.local/libexec/rmm-watch/rmm-watch` so `launchd` does not hit macOS TCC restrictions on `~/Documents`.
