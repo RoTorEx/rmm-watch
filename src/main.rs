@@ -165,7 +165,7 @@ fn run(cli: Cli) -> Result<(), String> {
             let cfg = load_config(cfg_path_opt)?;
             let notifier = MacNotifier::new(cfg.notify_sound, false);
             if notifier.send(
-                "RMM Watch — Test Notification",
+                "✅ RMM Watch — Test Notification",
                 "Notifications are working",
                 "You will be alerted here on any non-routine RMM activity.",
                 None,

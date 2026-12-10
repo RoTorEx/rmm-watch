@@ -1,6 +1,6 @@
 [package]
 name = "rmm-watch"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "Lightweight read-only macOS watchdog for NinjaRMM / NinjaOne agent logs with real-time alerts and morning wake-up digest"
 license = "MIT"

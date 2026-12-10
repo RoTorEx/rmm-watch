@@ -56,6 +56,8 @@ pub fn render_plist(binary: &Path, config_path: Option<&Path>, label: &str) -> S
 {args_xml}  </array>
   <key>WorkingDirectory</key>
   <string>{workdir}</string>
+  <key>LimitLoadToSessionType</key>
+  <string>Aqua</string>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>
@@ -223,5 +225,18 @@ pub fn agent_status() -> AgentStatus {
         binary_path: staged_binary_path().display().to_string(),
         loaded,
         pid,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn plist_sets_aqua_session_run_at_load_and_keep_alive() {
+        let xml = render_plist(Path::new("/tmp/rmm-watch"), None, "local.rmm-watch");
+        assert!(xml.contains("<key>LimitLoadToSessionType</key>\n  <string>Aqua</string>"));
+        assert!(xml.contains("<key>RunAtLoad</key>\n  <true/>"));
+        assert!(xml.contains("<key>KeepAlive</key>\n  <true/>"));
     }
 }

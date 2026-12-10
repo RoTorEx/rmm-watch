@@ -211,7 +211,7 @@ pub fn scan_existing_logs(cfg: &WatchConfig) -> Result<Vec<WatchEvent>, String> 
 pub fn build_digest_summary(events: &[WatchEvent], lookback_hours: i64) -> (String, String, String) {
     if events.is_empty() {
         return (
-            "RMM Watch — Morning Digest".to_string(),
+            "☀️ RMM Watch — Morning Digest".to_string(),
             format!("All quiet (last {lookback_hours}h)"),
             "No remote access, file, terminal, or unexpected script activity detected.".to_string(),
         );
@@ -231,7 +231,7 @@ pub fn build_digest_summary(events: &[WatchEvent], lookback_hours: i64) -> (Stri
         .collect();
     let last_ts = events.last().map(|e| e.timestamp.as_str()).unwrap_or("");
     (
-        format!("RMM Watch — {} unusual event(s)!", events.len()),
+        format!("🚨 RMM Watch — {} unusual event(s)!", events.len()),
         format!("Last {lookback_hours}h digest"),
         format!("{}. Latest: {last_ts}. See events.jsonl.", parts.join(", ")),
     )
@@ -325,13 +325,12 @@ where
         }
         self.last_alert_at.insert(key, now_inst);
 
-        let prefix = if event.severity == "critical" {
-            "ALERT"
+        let title = if event.severity == "critical" {
+            "🚨 RMM Watch — ALERT"
         } else {
-            "Notice"
+            "⚠️ RMM Watch — Notice"
         };
-        let title = format!("RMM Watch — {prefix}");
-        self.notifier.send(&title, &event.title, &event.detail, None);
+        self.notifier.send(title, &event.title, &event.detail, None);
     }
 
     fn poll_logs(&mut self) -> Vec<WatchEvent> {
@@ -782,6 +781,7 @@ mod tests {
         *idle.borrow_mut() = Some(2.0);
         watcher.poll_once(true);
         assert_eq!(notifier.sent.borrow().len(), 1);
+        assert!(notifier.sent.borrow()[0].0.starts_with("☀️ "));
         assert!(notifier.sent.borrow()[0].0.contains("Morning Digest"));
         assert!(notifier.sent.borrow()[0].1.contains("All quiet"));
 
